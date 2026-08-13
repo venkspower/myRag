@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: serving-config
+  namespace: rag-demo
+data:
+  # Cluster-internal DNS names -- this is why 127.0.0.1 from local dev
+  # gets replaced with the Service name once running in-cluster.
+  RETRIEVAL_SERVICE_URL: "http://retrieval:8000"
+  REDIS_ADDR: "redis:6379"
+---
+# Template only -- do NOT commit a real key here.
+# Create the real secret out-of-band instead, e.g.:
+#   kubectl create secret generic serving-secrets \
+#     --namespace rag-demo \
+#     --from-literal=ANTHROPIC_API_KEY=sk-ant-...
+#
+# The Deployment below marks this key optional, so the service starts
+# fine in stub mode even if the secret is never created.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: serving-secrets
+  namespace: rag-demo
+type: Opaque
+stringData:
+  ANTHROPIC_API_KEY: ""
